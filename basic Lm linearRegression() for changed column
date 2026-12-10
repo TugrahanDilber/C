@@ -1,0 +1,64 @@
+from sklearn.linear_model import LinearRegression
+import pandas as pd
+pd.set_option("display.max_columns",None)
+df = pd.read_csv('audi.csv')
+print(df.head(3))
+
+#   index    Year       Type  Mileage(miles) Engine          PS Transmission  \
+#0      0  2018.0  Hatchback         44000.0   1.6L  114.398422       Manual   
+#1      4  2016.0  Hatchback         42596.0   1.0L   93.688363       Manual   
+#2      7  2015.0  Hatchback         42700.0   1.4L  123.274162       Manual   
+
+#     Fuel  Number_of_Owners  Price(£)  \
+#0  Diesel                 1   14995.0   
+#1  Petrol                 3   10755.0   
+#2  Petrol                 2   10799.0   
+
+#                                                href          PPY  \
+#0  https://www.autotrader.co.uk/car-details/20221...  2499.166667   
+#1  https://www.autotrader.co.uk/car-details/20221...  2688.750000   
+#2  https://www.autotrader.co.uk/car-details/20221...  3599.666667   
+
+#   MileageRank  PriceRank  PPYRank  Score  
+#0          215        163      340    718  
+#1          222        330      276    828  
+#2          221        327       94    642  
+
+df = df.drop(columns=["index","href","MileageRank","PriceRank","PPYRank","Score"])
+print(df.head(3))
+
+df.columns = ["yil","kasa","mil","motor","ps","vites","yakit","sahip","fiyat","ppy"]
+print(df.head(3))
+print(df.info())
+
+df["motor"] = df["motor"].str.replace("L","")
+# Bu şekilde motor değişkenindeki L harfini kaldırdık. Çünkü bu değişkeni sayısal bir değişken olarak kullanmak istiyoruz.
+df["motor"] = pd.to_numeric(df["motor"]) 
+
+# Bu şekilde motor değişkenini sayısal bir değişken olarak kullanmak için tipini değiştirdik.
+print(df.head(3))
+
+pd = pd.get_dummies(df,columns=["kasa","vites","yakit"],dtype=int,drop_first=True)
+# Bu şekilde kategorik değişkenleri sayısal değişkenlere çevirdik.   
+# Bu işlem sonucunda her bir kategorik değişken için ayrı bir sütun oluşturulur ve bu sütunlar 0 ve 1 değerlerini alır.
+# Örneğin, kasa değişkeni için hatchback, sedan ve suv gibi kategoriler varsa, bu kategoriler için ayrı sütunlar oluşturulur ve bu sütunlar 0 ve 1 değerlerini alır. Bu sayede kategorik değişkenler sayısal değişkenler haline gelir ve regresyon modelinde kullanılabilir hale gelir. 
+# bu sayede kategorik değişkenleri sayısal değerlere çevirebiliyoruz.
+# !!! en önemli şeylerden biri regrasyon modelinde kategorik değişkenler kullanılmaz.
+# !!! bu yüzden kategorik değişkenleri sayısal değişkenlere çevirmek için get_dummies fonksiyonunu kullanıyoruz.
+print(pd.head(3))
+# drop_first= True parametresi yani 0 ve 1 bazında tablo başına iki seçenek çıkarıyor.Bu durumu tek bir seçenek haline getiriyor.
+# bu da istemedeğimiz bir durum çümkü regresyon modelinde multicollinearity yani çoklu doğrusal bağlantı sorunu yaşanabilir. Bu yüzden drop_first= True parametresini kullanıyoruz.
+
+y = pd[["fiyat"]]
+x = pd.drop(columns=["fiyat"])
+
+lm = LinearRegression()
+print(lm)
+model = lm.fit(x,y)
+print(model)
+
+print(model.predict([[2018, 44000, 1.4, 110, 1, 2400, 1, 1]]))
+#[[14157.03283699]]
+
+print(model.score(x,y))
+#0.9595295772839718
