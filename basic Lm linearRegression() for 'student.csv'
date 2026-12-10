@@ -1,0 +1,55 @@
+from sklearn.linear_model import LinearRegression
+import pandas as pd
+
+# y = ax+b regrasyon mantığının matematiksel işleme dökülmüş hali
+# y = bağımlı değişken
+# x = bağımsız değişken
+# b = y eksenini kestiği nokta yani sabit 
+
+df = pd.read_csv('Student.csv')
+
+df.columns = ['sınıf','saat','puan']
+print(df.columns)
+print(df.head(3))
+
+y = df[['puan']]
+x = df[['sınıf','saat']]
+
+print(df.info())
+
+l=LinearRegression()
+model = l.fit(x,y)
+ # modelimizi eğitiyoruz
+# y =ax+b mantığı ile modelimizi eğitiyoruz
+
+
+print(model.predict([[4,5]])) # 4. sınıf ve 5 saatlik ders çalışması ile puan tahmini yapıyoruz        
+# predict tahmin yapmamızı sağlayan fonksiyondur.
+#[[26.99575068]]
+print(df['puan'].max())
+#55.299
+print(model.score(x,y)) # modelimizin doğruluk oranını verir. 1'e ne kadar yakınsa o kadar doğru demektir.
+#0.9403656320238896
+print(model.coef_) # modelin katsayılarını verir. a değerini verir.
+#[[1.86405074 5.39917879]]
+print(model.intercept_) 
+# y= ax+b denkelmindeki b değerini verir. yani y eksenini kestiği nokta
+
+print(df.head(3))
+#    sınıf   saat    puan
+# 0      3  4.508  19.202
+# 1      4  0.096   7.734
+# 2      4  3.133  13.811
+
+print(model.predict([[3,4.508]]))
+#[[22.47530397]] df head e göre puanın 19.202 olması gerekirken modelin tahmini 22.47530397 çıkıyor.
+
+s1 = model.predict([[3,4.508]])
+print((19.202-s1)/(19.202))
+# tahmin ile gerçek değer arasındaki farkı verir. 0.1729 yani %17.29 tahmin hatası var demektir.
+#[[-0.17046682]]
+print(model.score(x,y))
+#0.9403656320238896
+# modelin doğruluk oranı %94.03 demektir. yani modelimiz %94 doğru tahmin yapıyor demektir.
+# model.score(x,y) ile modelin doğruluk oranını bulabiliriz. 1'e ne kadar yakınsa o kadar doğru demektir.
+
